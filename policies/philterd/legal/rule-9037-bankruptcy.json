@@ -10,10 +10,7 @@
     "ssn": {
       "ssnFilterStrategies": [
         {
-          "strategy": "MASK",
-          "maskCharacter": "x",
-          "maskLength": "SAME",
-          "leaveCharacters": 4
+          "strategy": "LAST_4"
         }
       ]
     },
@@ -47,23 +44,27 @@
         "pattern": "\\b\\d{2}[-\\s]?\\d{7}\\b",
         "identifierFilterStrategies": [
           {
-            "strategy": "MASK",
-            "maskCharacter": "x",
-            "maskLength": "SAME",
-            "leaveCharacters": 4
+            "strategy": "LAST_4"
+          }
+        ]
+      },
+      {
+        "classification": "itin",
+        "pattern": "\\b9\\d{2}(?:-\\d{2}-| \\d{2} )\\d{4}\\b",
+        "identifierFilterStrategies": [
+          {
+            "strategy": "LAST_4"
           }
         ]
       },
       {
         "classification": "financial-account",
-        "pattern": "\\b(?:ACCT|ACCOUNT)[\\s:#]*\\d{6,}\\b",
+        "pattern": "\\b(?:ACCT|ACCOUNT)[\\s:#]*(\\d{6,})\\b",
+        "groupNumber": 1,
         "caseSensitive": false,
         "identifierFilterStrategies": [
           {
-            "strategy": "MASK",
-            "maskCharacter": "x",
-            "maskLength": "SAME",
-            "leaveCharacters": 4
+            "strategy": "LAST_4"
           }
         ]
       }

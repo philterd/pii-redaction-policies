@@ -5,13 +5,13 @@ category: "legal"
 tags: ["FRBP 9037", "bankruptcy", "court filings", "privacy", "PII"]
 author: "Philterd"
 creator: "philterd"
-version: "2.0.0"
-updated: "2026-10-26"
+version: "3.0.0"
+updated: "2026-12-09"
 philterCompatibility: ">=4.0.0"
-useCase: "Redact bankruptcy court filings per FRBP 9037 — last 4 of SSN/TIN/account, year-only of birthdates, minors' names to initials."
-entities: ["SSN", "TIN", "ACCOUNT", "BIRTHDATE", "MINOR_NAME"]
-exampleInput: "Debtor Jane Doe (SSN 123-45-6789, born 1985-04-12) for account 1234567890. Minor child: Charles Doe."
-exampleOutput: "Debtor Jane Doe (SSN xxxxxxx6789, born 1985) for account xxxxxx7890. Minor child: C.D."
+useCase: "Redact bankruptcy court filings per FRBP 9037 — last 4 of SSN/TIN/ITIN/account, year-only of birthdates, minors' names to initials."
+entities: ["SSN", "TIN", "ITIN", "ACCOUNT", "BIRTHDATE", "MINOR_NAME"]
+exampleInput: "Debtor Jane Doe (SSN 123-45-6789) and joint debtor Maria Lopez (ITIN 912-78-4321) for account 1234567890."
+exampleOutput: "Debtor Jane Doe (SSN 6789) and joint debtor Maria Lopez (ITIN 4321) for account 7890."
 ---
 
 ## What this policy does
@@ -26,12 +26,16 @@ Implements the privacy-protection requirements of [Federal Rule of Bankruptcy Pr
 | Name of a minor | initials only |
 | Financial account number | last 4 digits |
 
-This policy enforces those rules automatically:
+This policy applies those rules as follows:
 
-- **SSNs and TINs** — masked to last 4 (e.g., `xxxxxxx6789`).
-- **Financial account numbers** — masked to last 4. The regex matches `ACCT 1234567890`, `Account: 1234567890`, etc.
-- **Birthdates** — truncated to the 4-digit year. The `context == "birth"` condition only triggers on dates associated with a birth (DOB, "born", etc.) — other dates in the filing (hearings, transaction dates) pass through.
-- **Minors' names** — replaced with initials. The `context == "minor"` condition relies on Philter detecting minor-related context (e.g., "minor child", "the minor", "juvenile"). For high-precision deployments, also configure a custom dictionary of known minor names.
+- **SSNs, TINs, and ITINs** are reduced to their last four digits (`123-45-6789` becomes `6789`). The SSN filter does not match numbers that begin with 9, so a separate `itin` pattern catches ITINs written as `9XX-XX-XXXX` or `9XX XX XXXX`. The `tin` pattern catches EINs (`XX-XXXXXXX`) and other unbroken nine-digit numbers.
+- **Financial account numbers** are reduced to their last four digits, and the label before them is kept (`Account: 9876543210` becomes `Account: 3210`). The pattern matches `ACCT` or `ACCOUNT`, in any case, followed by at least six digits.
+- **Birth dates and minors' names** depend on the context sent with the request (the `c` parameter of Philter's `/api/filter`), not on the words around each date or name:
+  - With the context `birth`, every date in the request is reduced to its year, including petition and transaction dates.
+  - With the context `minor`, every name the name model finds is reduced to initials, including the debtors' names.
+  - With any other context, or none, dates and names are left as written. A date of birth or a minor's name then stays in the filing in full, as in the example output.
+
+  A request has one context, so a filing with both a date of birth and a minor's name cannot be handled in one request. Send those passages separately with the matching context, or redact them by hand.
 
 ## When to use this
 
@@ -44,8 +48,8 @@ The same rule (FRBP 9037) applies regardless of which chapter (7, 11, 12, 13) th
 
 ## When to customize
 
-- **Account number format.** The default `\bACCT[\s:#]*\d{6,}\b` is illustrative. Replace with the specific patterns your case management system uses.
-- **TIN format.** The default matches the `XX-XXXXXXX` EIN format. ITINs follow `9XX-XX-XXXX` and are caught by the SSN filter (since they share the SSN format).
+- **Account number format.** The default `\b(?:ACCT|ACCOUNT)[\s:#]*(\d{6,})\b` is illustrative. Replace it with the patterns your case management system uses. Keep the number in a capture group and point `groupNumber` at it, so only the number is reduced and the label stays.
+- **TIN format.** The `tin` pattern matches the `XX-XXXXXXX` EIN format and unbroken nine-digit numbers. ITINs (`9XX-XX-XXXX`) are not matched by the SSN filter, which skips numbers that begin with 9, so the `itin` pattern catches them.
 - **Minor detection.** If your filings have a structured field for minor names (e.g., a "Minor Children" section), add a custom `section` filter to redact the entire section content.
 - **Per-rule overrides.** FRCP 5.2(d) and FRBP 9037(d) allow filing unredacted documents under seal with court permission. This policy assumes you want full redaction — if you're preparing a filing for the protected order, use a less aggressive variant or pass through unmodified.
 
