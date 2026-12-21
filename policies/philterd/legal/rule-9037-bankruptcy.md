@@ -6,12 +6,12 @@ tags: ["FRBP 9037", "bankruptcy", "court filings", "privacy", "PII"]
 author: "Philterd"
 creator: "philterd"
 version: "3.0.0"
-updated: "2026-12-09"
+updated: "2026-12-21"
 philterCompatibility: ">=4.0.0"
-useCase: "Redact bankruptcy court filings per FRBP 9037 — last 4 of SSN/TIN/ITIN/account, year-only of birthdates, minors' names to initials."
+useCase: "Redact bankruptcy filings per FRBP 9037: last 4 of SSN/TIN/ITIN/account, and birth dates to year or minors' names to initials when a context is set."
 entities: ["SSN", "TIN", "ITIN", "ACCOUNT", "BIRTHDATE", "MINOR_NAME"]
-exampleInput: "Debtor Jane Doe (SSN 123-45-6789) and joint debtor Maria Lopez (ITIN 912-78-4321) for account 1234567890."
-exampleOutput: "Debtor Jane Doe (SSN 6789) and joint debtor Maria Lopez (ITIN 4321) for account 7890."
+exampleInput: "Debtor Maria Lopez (ITIN 912-78-4321) and joint debtor Jane Doe (SSN 123-45-6789) for account 1234567890."
+exampleOutput: "Debtor Maria Lopez (ITIN 4321) and joint debtor Jane Doe (SSN 6789) for account 7890."
 ---
 
 ## What this policy does
@@ -37,6 +37,8 @@ This policy applies those rules as follows:
 
   A request has one context, so a filing with both a date of birth and a minor's name cannot be handled in one request. Send those passages separately with the matching context, or redact them by hand.
 
+  Philter 4 refuses a context that does not exist, so create `birth` and `minor` once with `POST /api/contexts` (`{"name": "birth"}`) before using them. Contexts are per user, and they also hold the mappings Philter uses for referential integrity.
+
 ## When to use this
 
 - **Bankruptcy schedules** (Schedule A/B, Schedule E/F, Statement of Financial Affairs)
@@ -51,7 +53,7 @@ The same rule (FRBP 9037) applies regardless of which chapter (7, 11, 12, 13) th
 - **Account number format.** The default `\b(?:ACCT|ACCOUNT)[\s:#]*(\d{6,})\b` is illustrative. Replace it with the patterns your case management system uses. Keep the number in a capture group and point `groupNumber` at it, so only the number is reduced and the label stays.
 - **TIN format.** The `tin` pattern matches the `XX-XXXXXXX` EIN format and unbroken nine-digit numbers. ITINs (`9XX-XX-XXXX`) are not matched by the SSN filter, which skips numbers that begin with 9, so the `itin` pattern catches them.
 - **Minor detection.** If your filings have a structured field for minor names (e.g., a "Minor Children" section), add a custom `section` filter to redact the entire section content.
-- **Per-rule overrides.** FRCP 5.2(d) and FRBP 9037(d) allow filing unredacted documents under seal with court permission. This policy assumes you want full redaction — if you're preparing a filing for the protected order, use a less aggressive variant or pass through unmodified.
+- **Per-rule overrides.** FRCP 5.2(d) and FRBP 9037(d) allow filing unredacted documents under seal with court permission. This policy assumes you want full redaction. If you're preparing a filing for the protected order, use a less aggressive variant or pass through unmodified.
 
 ## Compliance notes
 
@@ -61,8 +63,8 @@ The same rule (FRBP 9037) applies regardless of which chapter (7, 11, 12, 13) th
 
 ## References
 
-- [FRBP 9037 — Privacy Protection For Filings Made with the Court](https://www.law.cornell.edu/rules/frbp/rule_9037)
-- [FRCP 5.2 — Privacy Protection For Filings Made with the Court (civil)](https://www.law.cornell.edu/rules/frcp/rule_5.2)
+- [FRBP 9037: Privacy Protection For Filings Made with the Court](https://www.law.cornell.edu/rules/frbp/rule_9037)
+- [FRCP 5.2: Privacy Protection For Filings Made with the Court (civil)](https://www.law.cornell.edu/rules/frcp/rule_5.2)
 - [Judiciary Privacy Policy and Public Access to Electronic Case Files](https://www.uscourts.gov/rules-policies/judiciary-policies/privacy-policy-electronic-case-files)
 
 ## Using this policy with Phileas

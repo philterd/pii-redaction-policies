@@ -6,9 +6,9 @@ tags: ["FRCP 5.2", "federal civil", "court filings", "privacy", "PII"]
 author: "Philterd"
 creator: "philterd"
 version: "3.0.0"
-updated: "2026-12-09"
+updated: "2026-12-21"
 philterCompatibility: ">=4.0.0"
-useCase: "Redact federal civil filings per FRCP 5.2 — last 4 of SSN/TIN/ITIN/account, year-only birthdates, minor names to initials."
+useCase: "Redact federal civil filings per FRCP 5.2: last 4 of SSN/TIN/ITIN/account, and birth dates to year or minors' names to initials when a context is set."
 entities: ["SSN", "TIN", "ITIN", "ACCOUNT", "BIRTHDATE", "MINOR_NAME"]
 exampleInput: "Plaintiff Jane Doe (SSN 123-45-6789) and defendant Robert Roe (ITIN 912-78-4321) for account 1234567890."
 exampleOutput: "Plaintiff Jane Doe (SSN 6789) and defendant Robert Roe (ITIN 4321) for account 7890."
@@ -39,6 +39,8 @@ This policy applies those rules as follows:
 
   A request has one context, so a filing with both a date of birth and a minor's name cannot be handled in one request. Send those passages separately with the matching context, or redact them by hand.
 
+  Philter 4 refuses a context that does not exist, so create `birth` and `minor` once with `POST /api/contexts` (`{"name": "birth"}`) before using them. Contexts are per user, and they also hold the mappings Philter uses for referential integrity.
+
 ## When to use this
 
 - **Civil complaints and answers**
@@ -49,30 +51,30 @@ This policy applies those rules as follows:
 
 Specialized federal proceedings have their own rules that supersede FRCP 5.2:
 
-- **Bankruptcy** — use [`rule-9037-bankruptcy`](../rule-9037-bankruptcy/) instead.
-- **Criminal** — Federal Rule of Criminal Procedure 49.1 (similar but not identical scope).
-- **Immigration / administrative** — court-specific rules.
+- **Bankruptcy:** use [`rule-9037-bankruptcy`](../rule-9037-bankruptcy/) instead.
+- **Criminal:** Federal Rule of Criminal Procedure 49.1 (similar but not identical scope).
+- **Immigration / administrative:** court-specific rules.
 
 ## When to customize
 
 - **Account number format.** The default `\b(?:ACCT|ACCOUNT)[\s:#]*(\d{6,})\b` is illustrative. Replace it with the patterns your case management system uses. Keep the number in a capture group and point `groupNumber` at it, so only the number is reduced and the label stays.
 - **TIN format.** The `tin` pattern matches the `XX-XXXXXXX` EIN format and unbroken nine-digit numbers. ITINs (`9XX-XX-XXXX`) are not matched by the SSN filter, which skips numbers that begin with 9, so the `itin` pattern catches them.
 - **Minor detection.** If your filings have a structured field for minor names, add a custom `section` filter to redact the entire section content.
-- **Per-rule overrides.** FRCP 5.2(d) allows filing unredacted documents under seal with court permission. This policy assumes you want full redaction — if you're preparing a filing for the protected order, use a less aggressive variant or pass through unmodified.
+- **Per-rule overrides.** FRCP 5.2(d) allows filing unredacted documents under seal with court permission. This policy assumes you want full redaction. If you're preparing a filing for the protected order, use a less aggressive variant or pass through unmodified.
 - **Court-specific local rules.** Many district courts have local rules that supplement FRCP 5.2 (e.g., redacting witness home addresses, redacting alien-registration numbers in immigration-related matters). Layer those on top of this baseline.
 
 ## Compliance notes
 
 - **Federal Rule of Civil Procedure 5.2** has been in effect since December 1, 2007. It applies to all documents filed with the U.S. district courts in civil matters.
 - This policy implements only the **privacy-protection redactions** required by FRCP 5.2(a). It does **not** handle the additional sealing or restricted-access provisions of FRCP 5.2(d) (motion to file under seal) or 5.2(e) (additional protections by court order).
-- FRCP 5.2(b) provides several **exemptions** — the redaction requirements do not apply to financial-account numbers identifying the property allegedly subject to forfeiture, the record of an administrative or agency proceeding, the official record of a state-court proceeding, the record of a court or tribunal if not subject to the privacy-protection rule, or filings covered by 5.2(c) (Social Security or immigration-related cases). Configure exemption handling in your filing workflow; this policy does not automatically detect those contexts.
+- FRCP 5.2(b) provides several **exemptions**: the redaction requirements do not apply to financial-account numbers identifying the property allegedly subject to forfeiture, the record of an administrative or agency proceeding, the official record of a state-court proceeding, the record of a court or tribunal if not subject to the privacy-protection rule, or filings covered by 5.2(c) (Social Security or immigration-related cases). Configure exemption handling in your filing workflow; this policy does not automatically detect those contexts.
 - Attorneys remain responsible for the accuracy of their filings. This policy is a tool to reduce manual redaction work, not a substitute for attorney review.
 
 ## References
 
-- [FRCP 5.2 — Privacy Protection For Filings Made with the Court](https://www.law.cornell.edu/rules/frcp/rule_5.2)
-- [FRBP 9037 — Privacy Protection For Filings Made with the Court (bankruptcy)](https://www.law.cornell.edu/rules/frbp/rule_9037)
-- [Federal Rule of Criminal Procedure 49.1 — Privacy Protection For Filings Made with the Court](https://www.law.cornell.edu/rules/frcrmp/rule_49.1)
+- [FRCP 5.2: Privacy Protection For Filings Made with the Court](https://www.law.cornell.edu/rules/frcp/rule_5.2)
+- [FRBP 9037: Privacy Protection For Filings Made with the Court (bankruptcy)](https://www.law.cornell.edu/rules/frbp/rule_9037)
+- [Federal Rule of Criminal Procedure 49.1: Privacy Protection For Filings Made with the Court](https://www.law.cornell.edu/rules/frcrmp/rule_49.1)
 - [Judiciary Privacy Policy and Public Access to Electronic Case Files](https://www.uscourts.gov/rules-policies/judiciary-policies/privacy-policy-electronic-case-files)
 
 ## Using this policy with Phileas
