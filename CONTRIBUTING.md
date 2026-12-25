@@ -70,12 +70,11 @@ This checks:
 - Every `.json` parses as valid JSON
 - Every `.json` has a sibling `.md`
 - Every `.md` has the required frontmatter fields
-- Every policy passes the JSON schema validation (schema fetched from the [phileas](https://github.com/philterd/phileas) repository)
-- Golden-file tests: if `examples/inputs/<slug>.txt` exists, the policy must produce `examples/outputs/<slug>.redacted.txt` (skipped if no input file is provided)
+- Slugs are unique, and each sidecar's `slug`, `category`, and `creator` match the file's location
 
-CI runs the same checks on every PR.
+CI runs the same checks on every PR, and validates every policy against the [redaction policy schema](https://philterd.ai/schemas/redaction-policy/1.3.0/schema.json) 1.3.0.
 
-CI also loads every policy into `philterd/philter:4.0.0` and redacts a sample with it, and fails if Philter refuses a policy or cannot redact with it. To run the same check against your own Philter:
+CI also loads every policy into `philterd/philter:4.0.0` and redacts a sample with it, and fails if Philter refuses a policy or cannot redact with it. It also runs the golden-file tests: if `examples/inputs/<slug>.txt` exists, the policy must produce `examples/outputs/<slug>.redacted.txt` exactly, with no context. To run the same checks against your own Philter:
 
 ```bash
 PHILTER_API_KEY=sk_... bash tests/load-in-philter.sh
