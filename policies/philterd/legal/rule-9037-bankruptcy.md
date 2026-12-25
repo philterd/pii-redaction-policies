@@ -5,11 +5,11 @@ category: "legal"
 tags: ["FRBP 9037", "bankruptcy", "court filings", "privacy", "PII"]
 author: "Philterd"
 creator: "philterd"
-version: "3.0.0"
-updated: "2026-12-21"
+version: "3.1.0"
+updated: "2026-12-25"
 philterCompatibility: ">=4.0.0"
-useCase: "Redact bankruptcy filings per FRBP 9037: last 4 of SSN/TIN/ITIN/account, and birth dates to year or minors' names to initials when a context is set."
-entities: ["SSN", "TIN", "ITIN", "ACCOUNT", "BIRTHDATE", "MINOR_NAME"]
+useCase: "Redact bankruptcy filings per FRBP 9037: last 4 of SSN/TIN/ITIN/account/card, and birth dates to year or minors' names to initials when a context is set."
+entities: ["SSN", "TIN", "ITIN", "ACCOUNT", "CREDIT_CARD", "BIRTHDATE", "MINOR_NAME"]
 exampleInput: "Debtor Maria Lopez (ITIN 912-78-4321) and joint debtor Jane Doe (SSN 123-45-6789) for account 1234567890."
 exampleOutput: "Debtor Maria Lopez (ITIN 4321) and joint debtor Jane Doe (SSN 6789) for account 7890."
 ---
@@ -29,7 +29,8 @@ Implements the privacy-protection requirements of [Federal Rule of Bankruptcy Pr
 This policy applies those rules as follows:
 
 - **SSNs, TINs, and ITINs** are reduced to their last four digits (`123-45-6789` becomes `6789`). The SSN filter does not match numbers that begin with 9, so a separate `itin` pattern catches ITINs written as `9XX-XX-XXXX` or `9XX XX XXXX`. The `tin` pattern catches EINs (`XX-XXXXXXX`) and other unbroken nine-digit numbers.
-- **Financial account numbers** are reduced to their last four digits, and the label before them is kept (`Account: 9876543210` becomes `Account: 3210`). The pattern matches `ACCT` or `ACCOUNT`, in any case, followed by at least six digits.
+- **Credit card numbers** are reduced to their last four digits with the built-in `creditCard` filter (`4111 1111 1111 1111` becomes `1111`). Only numbers that pass the card checksum are matched.
+- **Financial account numbers** are reduced to their last four digits, and the label before them is kept (`Account: 9876543210` becomes `Account: 3210`). Account numbers are found only when `ACCT` or `ACCOUNT`, in any case, is followed by six or more digits in a row (spaces, `:` and `#` may sit between the label and the digits). Account numbers written any other way are missed and need review before filing: for example `account 8841-22107`, `Account No. 12345678`, and `Account number: 5555666677` are all left as written.
 - **Birth dates and minors' names** depend on the context sent with the request (the `c` parameter of Philter's `/api/filter`), not on the words around each date or name:
   - With the context `birth`, every date in the request is reduced to its year, including petition and transaction dates.
   - With the context `minor`, every name the name model finds is reduced to initials, including the debtors' names.
