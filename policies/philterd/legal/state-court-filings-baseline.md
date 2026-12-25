@@ -5,11 +5,11 @@ category: "legal"
 tags: ["state court", "court filings", "privacy", "PII", "baseline"]
 author: "Philterd"
 creator: "philterd"
-version: "3.0.0"
-updated: "2026-12-21"
+version: "3.1.0"
+updated: "2026-12-25"
 philterCompatibility: ">=4.0.0"
 useCase: "A starting policy for state-court PII redaction that covers the most common state requirements; tune it for your jurisdiction."
-entities: ["SSN", "TIN", "ITIN", "ACCOUNT", "BIRTHDATE", "MINOR_NAME", "DRIVERS_LICENSE", "ADDRESS", "PHONE"]
+entities: ["SSN", "TIN", "ITIN", "ACCOUNT", "CREDIT_CARD", "BIRTHDATE", "MINOR_NAME", "DRIVERS_LICENSE", "ADDRESS", "PHONE"]
 exampleInput: "Plaintiff Mary Roe (DL D1234567, SSN 123-45-6789). Witness John Q. Smith resides at 4521 Maple Avenue and can be reached at (212) 555-0187. Account 9876543210."
 exampleOutput: "Plaintiff Mary Roe (DL xxxxxxxx, SSN 6789). Witness John Q. Smith resides at {{{REDACTED-address}}} and can be reached at {{{REDACTED-phone-number}}}. Account 3210."
 ---
@@ -32,7 +32,8 @@ A **baseline** redaction policy covering the PII categories most commonly requir
 This policy applies those rules as follows:
 
 - **SSNs, TINs, and ITINs** are reduced to their last four digits (`123-45-6789` becomes `6789`). The SSN filter does not match numbers that begin with 9, so a separate `itin` pattern catches ITINs written as `9XX-XX-XXXX` or `9XX XX XXXX`. The `tin` pattern catches EINs (`XX-XXXXXXX`) and other unbroken nine-digit numbers.
-- **Financial account numbers** are reduced to their last four digits, and the label before them is kept (`Account 9876543210` becomes `Account 3210`). The pattern matches `ACCT` or `ACCOUNT`, in any case, followed by at least six digits.
+- **Credit card numbers** are reduced to their last four digits with the built-in `creditCard` filter (`4111 1111 1111 1111` becomes `1111`). Only numbers that pass the card checksum are matched.
+- **Financial account numbers** are reduced to their last four digits, and the label before them is kept (`Account 9876543210` becomes `Account 3210`). Account numbers are found only when `ACCT` or `ACCOUNT`, in any case, is followed by six or more digits in a row (spaces, `:` and `#` may sit between the label and the digits). Account numbers written any other way are missed and need review before filing: for example `account 8841-22107`, `Account No. 12345678`, and `Account number: 5555666677` are all left as written.
 - **Driver's license numbers** are masked in full.
 - **Street addresses and phone numbers** are redacted wherever they are found, whoever they belong to. The policy cannot tell a witness's or victim's address from anyone else's, so it redacts all of them rather than none.
 - **Phone numbers need an area code.** The phone filter uses `leniency: VALID`, so `(212) 555-0187` is redacted but a bare local number such as `555-0187` is not. This keeps seven-digit bar numbers and docket entries from being taken for phone numbers; the cost is that a local number written without its area code stays in the filing. `leniency` needs Phileas 4.5.0 or later (Philter 4.0.0 or later).

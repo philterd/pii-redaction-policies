@@ -14,6 +14,14 @@
         }
       ]
     },
+    "creditCard": {
+      "onlyValidCreditCardNumbers": true,
+      "creditCardFilterStrategies": [
+        {
+          "strategy": "LAST_4"
+        }
+      ]
+    },
     "date": {
       "onlyValidDates": true,
       "dateFilterStrategies": [
