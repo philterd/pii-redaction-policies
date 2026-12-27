@@ -5,13 +5,13 @@ category: "finance"
 tags: ["SOX", "Sarbanes-Oxley", "financial reporting", "audit", "internal controls", "SEC", "15 USC 7201"]
 author: "Philterd"
 creator: "philterd"
-version: "2.0.0"
-updated: "2026-10-26"
+version: "2.1.0"
+updated: "2026-12-26"
 philterCompatibility: ">=4.0.0"
 useCase: "Redact personal and account identifiers from financial records and audit workpapers under Sarbanes-Oxley while preserving the financial figures auditors need."
 entities: ["INDIVIDUAL", "SSN", "EMAIL", "PHONE", "CREDIT_CARD", "IBAN", "RTN", "DATE", "ACCOUNT", "GL_ACCOUNT", "EIN", "INVOICE"]
 exampleInput: "Approver Jane Doe (SSN 444-55-6666) signed off invoice INV-2024-3375 against GL account 41000 for $128,400.00 paid to vendor account 9988776655 on 2024-11-03."
-exampleOutput: "Approver [INDIVIDUAL] (SSN [REDACTED-SSN]) signed off [REDACTED-INVOICE] against [REDACTED-GL] for $128,400.00 paid to vendor account ******6655 on 2024-11-03."
+exampleOutput: "Approver [INDIVIDUAL] (SSN [REDACTED-SSN]) signed off [REDACTED-INVOICE] against [REDACTED-GL] for $128,400.00 paid to vendor account 6655 on 2024-11-03."
 ---
 
 ## What this policy does
@@ -25,13 +25,13 @@ This policy targets the identifiers:
 - **Individual names** (preparers, approvers, employees, vendors) &mdash; redacted to `[INDIVIDUAL]` (confidence-gated)
 - **SSNs** &mdash; fully redacted
 - **Email and phone** &mdash; redacted
-- **Credit card and IBAN numbers** &mdash; masked to last 4 visible
+- **Credit card and IBAN numbers** &mdash; reduced to the last 4 characters
 - **Bank routing numbers** &mdash; redacted
-- **Bank / vendor account numbers** &mdash; masked to last 4 visible
+- **Bank / vendor account numbers** &mdash; reduced to the last 4 digits, with the label before the number kept
 - **General-ledger (GL) account references** &mdash; redacted
 - **Employer Identification Numbers (EIN/TIN)** &mdash; redacted
 - **Invoice numbers** &mdash; redacted
-- **Birthdates** &mdash; truncated to year only when context indicates a birth date
+- **Birthdates** &mdash; truncated to year only when the request is sent with the context `birth`, which then applies to every date in it; otherwise dates are left as written
 
 It intentionally **does not** redact currency amounts or transaction dates &mdash; removing those would defeat the purpose of a financial record and break audit traceability.
 

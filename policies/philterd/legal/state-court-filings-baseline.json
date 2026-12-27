@@ -41,7 +41,6 @@
       "phEyeFilterStrategies": [
         {
           "strategy": "ABBREVIATE",
-          "abbreviateFormat": "INITIALS",
           "condition": "context == \"minor\""
         }
       ]

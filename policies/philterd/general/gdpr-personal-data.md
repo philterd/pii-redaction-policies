@@ -5,13 +5,13 @@ category: "general"
 tags: ["GDPR", "EU", "personal data", "data protection", "Article 4", "Article 9", "privacy"]
 author: "Philterd"
 creator: "philterd"
-version: "2.0.0"
-updated: "2026-10-26"
+version: "2.1.0"
+updated: "2026-12-26"
 philterCompatibility: ">=4.0.0"
 useCase: "Redact personal data and special-category data as defined by the EU General Data Protection Regulation (GDPR) from documents and records."
 entities: ["NAME", "DATE", "EMAIL", "PHONE", "ADDRESS", "IP", "MAC", "IBAN", "CREDIT_CARD", "PASSPORT", "LICENSE", "URL", "NATIONAL_ID", "VAT"]
 exampleInput: "Data subject Anna Müller (DOB 1985-04-12) lives at Hauptstraße 5, Berlin. Email anna.mueller@example.de, phone +49 30 123456. IBAN DE89370400440532013000. National Insurance NINO QQ123456C. Diagnosed with asthma."
-exampleOutput: "Data subject {{{REDACTED-name}}} (DOB 1985-04-12) lives at Hauptstraße 5, Berlin. Email {{{REDACTED-email-address}}}, phone {{{REDACTED-phone-number}}}. IBAN **********************. {{{REDACTED-NATIONAL-ID}}}. Diagnosed with asthma."
+exampleOutput: "Data subject {{{REDACTED-name}}} (DOB 1985-04-12) lives at Hauptstraße 5, Berlin. Email {{{REDACTED-email-address}}}, phone {{{REDACTED-phone-number}}}. IBAN 3000. {{{REDACTED-NATIONAL-ID}}}. Diagnosed with asthma."
 ---
 
 ## What this policy does
@@ -21,10 +21,10 @@ Removes **personal data** &mdash; any information relating to an identified or i
 The GDPR's definition of personal data is deliberately broad. It explicitly names online identifiers (IP addresses, device identifiers) alongside the traditional direct identifiers. This policy targets:
 
 - **Names** &mdash; redacted (confidence-gated)
-- **Birthdates** &mdash; truncated to year only when context indicates a birth date; other dates pass through
+- **Birthdates** &mdash; truncated to year only when the request is sent with the context `birth`, which then applies to every date in it; otherwise dates are left as written
 - **Email, phone, postal address** &mdash; redacted
 - **IP addresses and MAC addresses** &mdash; redacted as Article 4 online identifiers
-- **IBANs and credit card numbers** &mdash; masked to last 4 visible
+- **IBANs and credit card numbers** &mdash; reduced to the last 4 characters
 - **Passport and driver's licence numbers** &mdash; redacted
 - **URLs** &mdash; redacted (may carry identifiers in query strings)
 - **National identification numbers** (NINO, BSN, personnummer, NIF/NIE, codice fiscale, TIN) &mdash; redacted
@@ -42,7 +42,7 @@ The GDPR's definition of personal data is deliberately broad. It explicitly name
 
 - **National ID formats.** The default `national-id` pattern is keyword-anchored and intentionally broad to span member states. For a single jurisdiction, replace it with that country's exact format (e.g. a precise UK NINO or Dutch BSN regex) to reduce false positives and negatives.
 - **Name confidence threshold.** Default redacts names above confidence 0.70. Lower it for higher recall (more aggressive redaction), raise it for higher precision.
-- **Date of birth.** Default truncates to year on birth context. For full pseudonymisation switch to `REDACT`; for age-band research, year is usually sufficient.
+- **Date of birth.** Default truncates to year only when the request is sent with the context `birth`. For full pseudonymisation switch to `REDACT`; for age-band research, year is usually sufficient.
 - **Special categories.** Article 9 also covers racial/ethnic origin, political opinions, religious beliefs, trade-union membership, genetic and biometric data, and sexual orientation. None of these, including health data, is detected automatically here. Add custom identifiers or dictionaries, such as a list of condition names, for the categories your documents contain.
 - **Pseudonymisation vs anonymisation.** Redaction alone may still leave indirectly-identifying data. True anonymisation (data outside GDPR scope) requires assessing re-identification risk across the whole record, not just removing these fields.
 

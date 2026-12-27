@@ -1,2 +1,3 @@
 Patient {{{REDACTED-name}}} (DOB {{{REDACTED-date}}}, {{{REDACTED-MRN}}}) was seen at Mercy Hospital in {{{REDACTED-county}}} County on {{{REDACTED-date}}}. The patient is {{{REDACTED-age}}}. Email: {{{REDACTED-email-address}}}. Phone: {{{REDACTED-phone-number}}}. SSN: {{{REDACTED-ssn}}}. Address: {{{REDACTED-street-address}}}, {{{REDACTED-city}}}, TX 787**.
 Device MAC {{{REDACTED-mac-address}}}. Vehicle VIN {{{REDACTED-vin}}}. Passport {{{REDACTED-passport-number}}}. License {{{REDACTED-drivers-license-number}}}.
+Her MRN at intake was {{{REDACTED-MRN}}}. Medical record number {{{REDACTED-MRN}}}.

@@ -11,20 +11,14 @@
       "onlyValidCreditCardNumbers": true,
       "creditCardFilterStrategies": [
         {
-          "strategy": "MASK",
-          "maskCharacter": "*",
-          "maskLength": "SAME",
-          "leaveCharacters": 4
+          "strategy": "LAST_4"
         }
       ]
     },
     "ibanCode": {
       "ibanCodeFilterStrategies": [
         {
-          "strategy": "MASK",
-          "maskCharacter": "*",
-          "maskLength": "SAME",
-          "leaveCharacters": 4
+          "strategy": "LAST_4"
         }
       ]
     },

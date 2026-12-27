@@ -5,13 +5,13 @@ category: "general"
 tags: ["CCPA", "CPRA", "California", "consumer privacy", "personal information", "sensitive personal information", "privacy"]
 author: "Philterd"
 creator: "philterd"
-version: "2.0.0"
-updated: "2026-10-26"
+version: "2.1.0"
+updated: "2026-12-26"
 philterCompatibility: ">=4.0.0"
 useCase: "Redact personal information and sensitive personal information as defined by the California Consumer Privacy Act (CCPA/CPRA) from consumer records."
 entities: ["NAME", "EMAIL", "PHONE", "ADDRESS", "SSN", "LICENSE", "PASSPORT", "DATE", "CREDIT_CARD", "IP", "MAC", "URL", "STATE_ID", "ACCOUNT"]
 exampleInput: "Consumer Maria Garcia (SSN 555-12-3456) of 88 Pine St, San Jose used account 4455667788. Email maria.g@example.com, phone (408) 555-0142, IP 203.0.113.7. CA driver license D1234567."
-exampleOutput: "Consumer {{{REDACTED-person}}} (SSN {{{REDACTED-ssn}}}) of {{{REDACTED-streetAddress}}}, San Jose used account ****7788. Email {{{REDACTED-emailAddress}}}, phone {{{REDACTED-phoneNumber}}}, IP {{{REDACTED-ipAddress}}}. CA driver license {{{REDACTED-driversLicense}}}."
+exampleOutput: "Consumer {{{REDACTED-name}}} (SSN {{{REDACTED-ssn}}}) of {{{REDACTED-street-address}}}, San Jose used account 7788. Email {{{REDACTED-email-address}}}, phone {{{REDACTED-phone-number}}}, IP {{{REDACTED-ip-address}}}. CA driver license {{{REDACTED-drivers-license-number}}}."
 ---
 
 ## What this policy does
@@ -25,8 +25,8 @@ This policy targets:
 - **Names** &mdash; redacted (confidence-gated)
 - **Email, phone, postal address** &mdash; redacted (identifiers under § 1798.140(v))
 - **SSNs, driver's licence, passport, state ID** &mdash; redacted (sensitive personal information)
-- **Birthdates** &mdash; truncated to year only when context indicates a birth date
-- **Credit card numbers and account numbers** &mdash; masked to last 4 visible (financial-account SPI)
+- **Birthdates** &mdash; truncated to year only when the request is sent with the context `birth`, which then applies to every date in it; otherwise dates are left as written
+- **Credit card numbers and account numbers** &mdash; reduced to the last 4 digits (financial-account SPI), with the label before an account number kept
 - **IP addresses, MAC addresses, URLs** &mdash; redacted as unique / online identifiers
 
 ## When to use this
