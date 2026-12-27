@@ -5,8 +5,8 @@ category: "healthcare"
 tags: ["HIPAA", "Safe Harbor", "PHI", "45 CFR 164.514", "de-identification"]
 author: "Philterd"
 creator: "philterd"
-version: "2.0.2"
-updated: "2026-11-23"
+version: "2.1.0"
+updated: "2026-12-26"
 philterCompatibility: ">=4.0.0"
 useCase: "A starting point for HIPAA Safe Harbor de-identification of clinical text per 45 CFR 164.514(b)(2)."
 entities: ["NAME", "AGE", "DATE", "PHONE", "EMAIL", "SSN", "MRN", "ACCOUNT", "URL", "IP", "MAC_ADDRESS", "VIN", "DRIVERS_LICENSE", "PASSPORT", "STREET_ADDRESS", "ZIP", "HOSPITAL", "CITY", "COUNTY"]
@@ -27,7 +27,7 @@ Designed to redact the text-based identifiers enumerated under the HIPAA Safe Ha
 | 5 | Fax numbers | `phoneNumber` → REDACT (Philter classifies as phone) |
 | 6 | Email addresses | `emailAddress` → REDACT |
 | 7 | Social Security numbers | `ssn` → REDACT |
-| 8 | Medical record numbers | custom `mrn` identifier → REDACT |
+| 8 | Medical record numbers | custom `mrn` and `mrn-in-sentence` identifiers → REDACT (see [Known limitations](#known-limitations)) |
 | 9 | Health plan beneficiary numbers | custom `account-number` identifier → REDACT (tune the regex for your plan's format) |
 | 10 | Account numbers | custom `account-number` identifier → REDACT |
 | 11 | Certificate/license numbers | `driversLicense`, `passportNumber` → REDACT; professional licenses **need a custom identifier per deployment** |
@@ -65,13 +65,14 @@ Set `endpoint` to where the model runs. Philter refuses a policy that names a Ph
 
 ## When to customize
 
-- **MRN format.** The default regex matches `MRN 47291`, `MRN: 47291`, `MRN# 47291` with 5+ digits. If your EHR uses a different prefix (e.g., `HRN`, `PTID`) or a fixed-width format, update the `pattern` field in the custom `mrn` identifier.
+- **MRN format.** The `mrn` and `mrn-in-sentence` identifiers match a number of at least five digits that follows "MRN", "medical record number", or "chart number", either directly or a few words later in the same sentence: `MRN 47291`, `MRN: 47291`, and `her MRN is 47291`. If your EHR uses a different label (e.g., `HRN`, `PTID`) or a fixed-width format, update the `pattern` field in both.
 - **Account number format.** The default `\bACCT[\s:#]*\d{6,}\b` is illustrative. Replace it with your billing system's actual account-number pattern.
 - **Date treatment.** Safe Harbor permits keeping the year for non-individual dates. If you need year-only date generalization (e.g., to preserve temporal ordering for cohort analysis), switch the `date` strategy from `REDACT` to a custom replacement format.
 - **Identifiers 11, 12, 13, 18.** Add custom regex `identifiers` for any deployment-specific codes (professional license numbers, license plates, insurance member IDs, device serial numbers, internal patient identifiers).
 
 ## Known limitations
 
+- Medical record numbers are found by their label. A shorter number, one with no such label, or one too far from its label or after a comma is missed, and part or all of it can stay in the text.
 - The city filter can match ordinary words, such as "Call" or "Driver", and redact them as cities.
 - Detection is probabilistic. Validate the policy's output against a sample of your own records before relying on it.
 

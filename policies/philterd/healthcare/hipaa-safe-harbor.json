@@ -247,6 +247,19 @@
         ]
       },
       {
+        "classification": "mrn-in-sentence",
+        "pattern": "\\b(?:MRN|MR[\\s-]?#|(?:medical[\\s-]record|chart)s?[\\s-]?(?:number|no\\b\\.?|#))[^\\d\\n.,;!?]{0,40}?\\b([A-Z]{0,3}-?\\d{5,12})\\b",
+        "groupNumber": 1,
+        "priority": 1,
+        "caseSensitive": false,
+        "identifierFilterStrategies": [
+          {
+            "strategy": "REDACT",
+            "redactionFormat": "{{{REDACTED-MRN}}}"
+          }
+        ]
+      },
+      {
         "classification": "account-number",
         "pattern": "\\bACCT[\\s:#]*\\d{6,}\\b",
         "caseSensitive": false,
