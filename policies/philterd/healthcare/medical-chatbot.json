@@ -100,6 +100,19 @@
         ]
       },
       {
+        "classification": "mrn-in-sentence",
+        "pattern": "\\b(?:MRN|MR[\\s-]?#|(?:medical[\\s-]record|chart)s?[\\s-]?(?:number|no\\b\\.?|#))[^\\d\\n.,;!?]{0,40}?\\b([A-Z]{0,3}-?\\d{5,12})\\b",
+        "groupNumber": 1,
+        "priority": 1,
+        "caseSensitive": false,
+        "identifierFilterStrategies": [
+          {
+            "strategy": "REDACT",
+            "redactionFormat": "[REDACTED-MRN]"
+          }
+        ]
+      },
+      {
         "classification": "insurance-id",
         "pattern": "\\b(?:member|policy|insurance|plan)[\\s-]?(?:id|number|#)[\\s:#]*[A-Z0-9-]{6,}\\b",
         "caseSensitive": false,
@@ -118,6 +131,17 @@
           {
             "strategy": "REDACT",
             "redactionFormat": "[AGE>89]"
+          }
+        ]
+      },
+      {
+        "classification": "facility",
+        "pattern": "\\b(?!(?:The|A|An|At|In|To|From|Is|My|Her|His|Our|Your|Their|This|That|Which|What|When|Did|Does|Has|Was|And|Or|But|Can|Should|I)\\s)(?:[A-Z][A-Za-z'’&-]*|St\\.)\\s+(?:(?:[A-Z][A-Za-z'’&-]*|St\\.|of|the)\\s+){0,4}(?:Hospitals?|Medical\\s+Cent(?:er|re)|Clinic|Health\\s+(?:System|Center)|Urgent\\s+Care|Infirmary)\\b",
+        "caseSensitive": true,
+        "identifierFilterStrategies": [
+          {
+            "strategy": "REDACT",
+            "redactionFormat": "[FACILITY]"
           }
         ]
       }

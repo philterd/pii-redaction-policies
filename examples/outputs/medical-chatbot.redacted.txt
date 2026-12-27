@@ -1,0 +1,3 @@
+Hi, I'm worried about my mom [PERSON] — she's 72, lives at [REDACTED-ADDRESS] in Austin TX 787**, and her MRN at [FACILITY] is [REDACTED-MRN]. Her blood pressure was 165/95 this morning.
+
+My MRN is [REDACTED-MRN], and Dr. [PERSON] at [FACILITY] put her on lisinopril 10 mg. She had chest pain for 3 days. Medical record number [REDACTED-MRN].

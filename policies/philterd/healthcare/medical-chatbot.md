@@ -5,13 +5,13 @@ category: "healthcare"
 tags: ["HIPAA", "PHI", "chatbot", "LLM", "conversational AI", "RAG"]
 author: "Philterd"
 creator: "philterd"
-version: "2.0.3"
+version: "2.1.0"
 updated: "2026-12-26"
 philterCompatibility: ">=4.0.0"
 useCase: "Redact PHI from user messages to a healthcare chatbot before they reach the LLM — preserves clinical meaning while removing identifiers."
-entities: ["PERSON", "AGE", "DATE", "PHONE", "EMAIL", "SSN", "ADDRESS", "ZIP", "IP", "FACILITY", "PROVIDER", "MRN", "INSURANCE_ID"]
+entities: ["PERSON", "AGE", "DATE", "PHONE", "EMAIL", "SSN", "ADDRESS", "ZIP", "IP", "FACILITY", "MRN", "INSURANCE_ID"]
 exampleInput: "Hi, I'm worried about my mom Linda Chen — she's 72, lives at 1234 Oak St in Austin TX 78701, and her MRN at Mercy Hospital is 47291. Her blood pressure was 165/95 this morning."
-exampleOutput: "Hi, I'm worried about my mom [PERSON] — she's 72, lives at [REDACTED-ADDRESS] in Austin TX 787**, and her MRN at Mercy Hospital is 472**. Her blood pressure was 165/95 this morning."
+exampleOutput: "Hi, I'm worried about my mom [PERSON] — she's 72, lives at [REDACTED-ADDRESS] in Austin TX 787**, and her MRN at [FACILITY] is [REDACTED-MRN]. Her blood pressure was 165/95 this morning."
 ---
 
 ## What this policy does
@@ -26,10 +26,12 @@ The policy preserves clinical meaning while stripping identifiers:
 - **Dates** → fully redacted (even seemingly innocuous "last Tuesday" gets caught when written as a date)
 - **Addresses, ZIP codes** → redacted (ZIP truncated to 3 digits, so `78701` becomes `787**`)
 - **Phone, email, IP, SSN** → fully redacted
-- **Facility names, provider names** → replaced with `[FACILITY]` / `[PROVIDER]` (preserves the structural fact that a facility/provider was mentioned, without identifying which one)
-- **MRN, insurance/member IDs** → custom regex patterns, fully redacted when the number directly follows the label, as in `MRN 47291`
+- **Facility names** → replaced with `[FACILITY]`, which keeps the fact that a facility was mentioned without identifying it. Philter's list of hospitals is used, along with a pattern for capitalized names that end in a word such as "Hospital", "Medical Center", or "Clinic". A name in lowercase, or one without such a word, is missed unless it is on the list.
+- **Provider names** → `[PERSON]`, like any other name
+- **MRN** → `[REDACTED-MRN]` when a number of at least five digits follows "MRN", "medical record number", or "chart number", either directly or a few words later in the same sentence
+- **Insurance/member IDs** → custom regex pattern, fully redacted when the ID directly follows its label
 
-Detection is probabilistic, and the example above shows two misses: the hospital name is left as written, and the MRN, which does not directly follow its label, is treated as a ZIP code and keeps three digits. Check the output against your own messages.
+Detection is probabilistic. A five-digit number with no such label, including a lab value such as `11200`, can be mistaken for a ZIP code and lose its last two digits. Check the output against your own messages.
 
 **What's deliberately preserved:**
 
@@ -60,7 +62,8 @@ Without these, the chatbot can't answer the user's actual question. The whole po
 - **Name confidence threshold.** Default `> 0.50` is loose, reflecting the short-context reality of chat messages. If your chatbot gets a lot of capitalized common words misclassified as names, raise to `> 0.65`. If you're missing names that humans would obviously spot, lower to `> 0.40`.
 - **Token vocabulary.** Default uses bracketed tokens (`[PERSON]`, `[FACILITY]`). If your downstream LLM is fine-tuned to expect specific tokens (`<patient>`, `<<NAME>>`), adjust the `redactionFormat` fields.
 - **Insurance-ID regex.** The default `\b(?:member|policy|insurance|plan)[\s-]?(?:id|number|#)[\s:#]*[A-Z0-9-]{6,}\b` is conservative. Update with your network's actual ID format if known.
-- **MRN regex.** Same caveat as other healthcare policies — adjust for your EHR's format.
+- **MRN regex.** Two patterns find record numbers: `mrn` and `mrn-in-sentence`. Adjust both for your EHR's format, including numbers shorter than five digits.
+- **Facility names.** Add names your users mention that do not end in a word such as "Hospital" with a custom `dictionaries` filter.
 - **Relative dates.** This policy doesn't redact relative time references like "yesterday" or "last week" because Philter's `date` filter only catches structured dates. If your messages include date-mentioning patterns Philter doesn't catch, add custom identifier regex.
 
 ## Architectural pattern
