@@ -67,7 +67,7 @@
       "zipCodeFilterStrategies": [
         {
           "strategy": "TRUNCATE",
-          "truncateDigits": 3
+          "truncateLeaveCharacters": 3
         }
       ]
     },

@@ -5,13 +5,13 @@ category: "finance"
 tags: ["GLBA", "NPPI", "financial privacy", "Safeguards Rule", "15 USC 6801", "banking"]
 author: "Philterd"
 creator: "philterd"
-version: "2.0.0"
-updated: "2026-10-26"
+version: "2.1.0"
+updated: "2026-12-26"
 philterCompatibility: ">=4.0.0"
 useCase: "Redact Nonpublic Personal Information (NPPI) from financial customer records under the Gramm-Leach-Bliley Act (15 USC 6801-6809)."
 entities: ["CUSTOMER", "SSN", "CREDIT_CARD", "IBAN", "DATE", "PHONE", "EMAIL", "ADDRESS", "LICENSE", "PASSPORT", "RTN", "ACCOUNT", "LOAN"]
 exampleInput: "Customer Robert Chen (SSN 123-45-6789, DOB 1980-06-15) opened account 1234567890 with routing 021000021. Mortgage MTG-2024-887." 
-exampleOutput: "Customer [CUSTOMER] (SSN [REDACTED-SSN], DOB 1980) opened account ******7890 with routing [REDACTED-RTN]. [REDACTED-LOAN]."
+exampleOutput: "Customer [CUSTOMER] (SSN [REDACTED-SSN], DOB 1980-06-15) opened account 7890 with [REDACTED-RTN]. [REDACTED-LOAN]."
 ---
 
 ## What this policy does
@@ -30,13 +30,13 @@ This policy targets the identifier fields:
 
 - **Customer names:** redacted to `[CUSTOMER]` (confidence-gated)
 - **SSNs:** fully redacted
-- **Credit card numbers:** masked to last 4 visible
-- **IBANs:** masked to last 4
-- **Birthdates:** truncated to year only when context indicates a birth date
+- **Credit card numbers:** reduced to the last 4 digits
+- **IBANs:** reduced to the last 4 characters
+- **Birthdates:** truncated to year only when the request is sent with the context `birth`, which then applies to every date in it; otherwise dates are left as written
 - **Phone, email, address:** redacted
 - **Driver's license, passport numbers:** redacted
 - **Bank routing numbers (ABA RTNs):** redacted
-- **Account numbers:** masked to last 4 visible
+- **Account numbers:** reduced to the last 4 digits, with the label before the number kept
 - **Loan / mortgage / note numbers:** redacted
 
 It preserves transaction amounts, dates of transactions (non-birth), and analytical fields by default. These are usually the operational reason the records are being processed in the first place.
@@ -52,7 +52,7 @@ It preserves transaction amounts, dates of transactions (non-birth), and analyti
 ## When to customize
 
 - **Customer name handling.** Default redacts names with `[CUSTOMER]` tokens. For internal use cases where the customer name is operationally needed (e.g., case management, dispute resolution), preserve names by removing the `personsName` entry, or build a parallel "internal-only" variant.
-- **Date of birth.** Default truncates to year only when context indicates a birth date. For research use cases needing age-band analysis, year is enough. For pure de-identification, switch to full REDACT.
+- **Date of birth.** Default truncates to year only when the request is sent with the context `birth`. For research use cases needing age-band analysis, year is enough. For pure de-identification, switch to full REDACT.
 - **Address granularity.** Default fully redacts addresses. For analytics where geographic region matters, use a REPLACE strategy with `[STATE]` or `[REGION]` (Philter's `state` and custom identifiers can help here).
 - **Account / routing / loan number formats.** Defaults are generic. Replace with your core banking system's actual patterns, especially loan numbers, which vary widely (mortgages, auto loans, HELOCs, commercial loans often have different format conventions).
 - **Transaction amounts.** Not redacted by default: they're analytically valuable and aren't NPPI on their own. For datasets where customer-amount linkability is the concern, add an `identifier` rule for currency patterns.

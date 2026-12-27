@@ -5,8 +5,8 @@ category: "legal"
 tags: ["state court", "court filings", "privacy", "PII", "baseline"]
 author: "Philterd"
 creator: "philterd"
-version: "3.0.0"
-updated: "2026-12-21"
+version: "3.0.1"
+updated: "2026-12-26"
 philterCompatibility: ">=4.0.0"
 useCase: "A starting policy for state-court PII redaction that covers the most common state requirements; tune it for your jurisdiction."
 entities: ["SSN", "TIN", "ITIN", "ACCOUNT", "BIRTHDATE", "MINOR_NAME", "DRIVERS_LICENSE", "ADDRESS", "PHONE"]

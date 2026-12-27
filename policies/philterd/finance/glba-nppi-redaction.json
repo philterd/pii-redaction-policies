@@ -34,20 +34,14 @@
       "onlyValidCreditCardNumbers": true,
       "creditCardFilterStrategies": [
         {
-          "strategy": "MASK",
-          "maskCharacter": "*",
-          "maskLength": "SAME",
-          "leaveCharacters": 4
+          "strategy": "LAST_4"
         }
       ]
     },
     "ibanCode": {
       "ibanCodeFilterStrategies": [
         {
-          "strategy": "MASK",
-          "maskCharacter": "*",
-          "maskLength": "SAME",
-          "leaveCharacters": 4
+          "strategy": "LAST_4"
         }
       ]
     },
@@ -114,14 +108,13 @@
       },
       {
         "classification": "account-number",
-        "pattern": "\\b(?:account|acct)[\\s:#]*(?:number|#)?[\\s:#]*\\d{6,}\\b",
+        "pattern": "\\b(?:account|acct)[\\s:#]*(?:number|#)?[\\s:#]*(\\d{6,})\\b",
+        "groupNumber": 1,
+        "priority": 1,
         "caseSensitive": false,
         "identifierFilterStrategies": [
           {
-            "strategy": "MASK",
-            "maskCharacter": "*",
-            "maskLength": "SAME",
-            "leaveCharacters": 4
+            "strategy": "LAST_4"
           }
         ]
       },
