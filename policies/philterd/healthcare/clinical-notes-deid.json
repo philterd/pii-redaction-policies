@@ -76,6 +76,19 @@
         ]
       },
       {
+        "classification": "mrn-in-sentence",
+        "pattern": "\\b(?:MRN|MR[\\s-]?#|(?:medical[\\s-]record|chart)s?[\\s-]?(?:number|no\\b\\.?|#))[^\\d\\n.,;!?]{0,40}?\\b([A-Z]{0,3}-?\\d{5,12})\\b",
+        "groupNumber": 1,
+        "priority": 1,
+        "caseSensitive": false,
+        "identifierFilterStrategies": [
+          {
+            "strategy": "REDACT",
+            "redactionFormat": "[MRN]"
+          }
+        ]
+      },
+      {
         "classification": "age-over-89",
         "pattern": "\\b(?:9\\d|1[0-4]\\d)(?=[\\s-]*(?:years?|yrs?|y\\.?o\\.?)(?:\\b|$))",
         "caseSensitive": false,

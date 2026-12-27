@@ -5,8 +5,8 @@ category: "healthcare"
 tags: ["HIPAA", "PHI", "clinical notes", "date shifting", "research"]
 author: "Philterd"
 creator: "philterd"
-version: "2.0.1"
-updated: "2026-11-23"
+version: "2.1.0"
+updated: "2026-12-26"
 philterCompatibility: ">=4.0.0"
 useCase: "De-identify clinical notes for research, ML training, or analytics — preserving temporal relationships via per-patient date shifting."
 entities: ["NAME", "PROVIDER", "DATE", "AGE", "PHONE", "SSN", "EMAIL", "HOSPITAL", "MRN"]
@@ -29,7 +29,7 @@ Ages under 90 are preserved (clinically relevant). Ages 90+ get the `[AGE>89]` t
 - **Date shift window.** ±90 days works for most cohort studies. For oncology timelines or longitudinal studies that span years, widen the window to ±365 or more.
 - **Replacement tokens.** If your downstream pipeline expects specific tokens (e.g., spaCy's `PERSON` or HuggingFace's `[NAME]`), edit the `redactionFormat` fields.
 - **Confidence threshold.** `> 0.60` is conservative. For higher-recall (catch more names at the cost of more false positives), lower to `> 0.40`. For higher-precision research datasets where false positives are worse than false negatives, raise to `> 0.80`.
-- **MRN regex.** Same caveat as the Safe Harbor policy — adjust for your EHR's format.
+- **MRN regex.** The `mrn` and `mrn-in-sentence` identifiers match a number of at least five digits that follows "MRN", "medical record number", or "chart number", either directly or a few words later in the same sentence. A shorter number, one with no such label, or one too far from its label or after a comma is missed, and part or all of it can stay in the text. Adjust both for your EHR's format.
 
 ## When NOT to use this policy
 
